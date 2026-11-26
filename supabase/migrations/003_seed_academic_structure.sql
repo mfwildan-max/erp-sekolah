@@ -1,0 +1,214 @@
+-- =========================================================================
+-- MIGRATION & SEED: 003_seed_academic_structure.sql
+-- FASE 2: STRUKTUR KELAS AKADEMIK & PENUGASAN MENGAJAR
+-- =========================================================================
+
+-- 1. Penyesuaian Kolom Pendukung
+ALTER TABLE public.classes ADD COLUMN IF NOT EXISTS cohort_id UUID REFERENCES public.cohorts(id);
+ALTER TABLE public.classes ADD COLUMN IF NOT EXISTS room_name VARCHAR(100);
+ALTER TABLE public.subjects ADD COLUMN IF NOT EXISTS default_jp INT DEFAULT 2;
+ALTER TABLE public.teachers ADD COLUMN IF NOT EXISTS max_jp_weekly INT DEFAULT 24;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS class_id UUID REFERENCES public.classes(id);
+
+-- 2. Kebijakan RLS (Row Level Security) untuk Modul Akademik
+ALTER TABLE public.academic_years ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cohorts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.classes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subjects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.teachers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.teaching_assignments ENABLE ROW LEVEL SECURITY;
+
+-- Policy SELECT (Bisa dibaca oleh anon / authenticated)
+DROP POLICY IF EXISTS "Public academic_years select" ON public.academic_years;
+CREATE POLICY "Public academic_years select" ON public.academic_years FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public cohorts select" ON public.cohorts;
+CREATE POLICY "Public cohorts select" ON public.cohorts FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public classes select" ON public.classes;
+CREATE POLICY "Public classes select" ON public.classes FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public subjects select" ON public.subjects;
+CREATE POLICY "Public subjects select" ON public.subjects FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public teachers select" ON public.teachers;
+CREATE POLICY "Public teachers select" ON public.teachers FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public students select" ON public.students;
+CREATE POLICY "Public students select" ON public.students FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public teaching_assignments select" ON public.teaching_assignments;
+CREATE POLICY "Public teaching_assignments select" ON public.teaching_assignments FOR SELECT USING (true);
+
+-- Policy INSERT, UPDATE, DELETE (Operasional Akademik)
+DROP POLICY IF EXISTS "Public classes manage" ON public.classes;
+CREATE POLICY "Public classes manage" ON public.classes FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public subjects manage" ON public.subjects;
+CREATE POLICY "Public subjects manage" ON public.subjects FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public teaching_assignments manage" ON public.teaching_assignments;
+CREATE POLICY "Public teaching_assignments manage" ON public.teaching_assignments FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public teachers manage" ON public.teachers;
+CREATE POLICY "Public teachers manage" ON public.teachers FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public students manage" ON public.students;
+CREATE POLICY "Public students manage" ON public.students FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public academic_years manage" ON public.academic_years;
+CREATE POLICY "Public academic_years manage" ON public.academic_years FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public cohorts manage" ON public.cohorts;
+CREATE POLICY "Public cohorts manage" ON public.cohorts FOR ALL USING (true) WITH CHECK (true);
+
+-- =========================================================================
+-- SEED DATA AWAL UNTUK UNIT SEKOLAH: SD IT Cendekia Mulia
+-- ID Sekolah: 11111111-1111-1111-1111-111111111101
+-- =========================================================================
+
+-- 1. Tahun Ajaran 2026/2027 Aktif
+INSERT INTO public.academic_years (id, school_id, name, semester, start_date, end_date, is_active)
+VALUES (
+    '44444444-4444-4444-4444-444444444401',
+    '11111111-1111-1111-1111-111111111101',
+    '2026/2027',
+    'Ganjil',
+    '2026-07-15',
+    '2026-12-20',
+    TRUE
+)
+ON CONFLICT (id) DO UPDATE SET is_active = TRUE;
+
+-- 2. Angkatan (Cohorts)
+INSERT INTO public.cohorts (id, school_id, name, entry_year)
+VALUES (
+    '55555555-5555-5555-5555-555555555501',
+    '11111111-1111-1111-1111-111111111101',
+    'Angkatan 2026',
+    2026
+)
+ON CONFLICT (id) DO NOTHING;
+
+-- 3. Data 8 Guru (Sesuai Referensi UI)
+INSERT INTO public.teachers (id, school_id, full_name, employee_number, phone, max_jp_weekly, is_active)
+VALUES
+('66666666-6666-6666-6666-666666666601', '11111111-1111-1111-1111-111111111101', 'Lutfia Wulandari', '198801102015032001', '081234567801', 24, TRUE),
+('66666666-6666-6666-6666-666666666602', '11111111-1111-1111-1111-111111111101', 'Naufal Oktaviani', '198904122016021002', '081234567802', 24, TRUE),
+('66666666-6666-6666-6666-666666666603', '11111111-1111-1111-1111-111111111101', 'Halimah Wulandari', '199103152018012003', '081234567803', 24, TRUE),
+('66666666-6666-6666-6666-666666666604', '11111111-1111-1111-1111-111111111101', 'Umar Rahayu', '198507202012041004', '081234567804', 24, TRUE),
+('66666666-6666-6666-6666-666666666605', '11111111-1111-1111-1111-111111111101', 'Nur Rahayu', '199011222017032005', '081234567805', 24, TRUE),
+('66666666-6666-6666-6666-666666666606', '11111111-1111-1111-1111-111111111101', 'Bayu Hidayat', '198708142014021006', '081234567806', 24, TRUE),
+('66666666-6666-6666-6666-666666666607', '11111111-1111-1111-1111-111111111101', 'Zahra Oktaviani', '199302182019012007', '081234567807', 24, TRUE),
+('66666666-6666-6666-6666-666666666608', '11111111-1111-1111-1111-111111111101', 'Hasan Permata', '198606252013031008', '081234567808', 24, TRUE)
+ON CONFLICT (id) DO UPDATE SET
+  full_name = EXCLUDED.full_name,
+  max_jp_weekly = EXCLUDED.max_jp_weekly;
+
+-- 4. 12 Kelas & Rombel (1A s/d 6B Sesuai Screenshot 3 & 4)
+INSERT INTO public.classes (id, school_id, academic_year_id, cohort_id, name, grade_level, room_name, homeroom_teacher_id, seat_quota)
+VALUES
+('77777777-7777-7777-7777-777777777701', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 1A', 1, 'Ruang A', '66666666-6666-6666-6666-666666666601', 30),
+('77777777-7777-7777-7777-777777777702', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 1B', 1, NULL, '66666666-6666-6666-6666-666666666602', 30),
+('77777777-7777-7777-7777-777777777703', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 2A', 2, NULL, '66666666-6666-6666-6666-666666666603', 30),
+('77777777-7777-7777-7777-777777777704', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 2B', 2, NULL, '66666666-6666-6666-6666-666666666604', 30),
+('77777777-7777-7777-7777-777777777705', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 3A', 3, NULL, '66666666-6666-6666-6666-666666666605', 30),
+('77777777-7777-7777-7777-777777777706', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 3B', 3, NULL, '66666666-6666-6666-6666-666666666606', 30),
+('77777777-7777-7777-7777-777777777707', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 4A', 4, NULL, '66666666-6666-6666-6666-666666666607', 30),
+('77777777-7777-7777-7777-777777777708', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 4B', 4, NULL, '66666666-6666-6666-6666-666666666608', 30),
+('77777777-7777-7777-7777-777777777709', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 5A', 5, NULL, '66666666-6666-6666-6666-666666666603', 30),
+('77777777-7777-7777-7777-777777777710', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 5B', 5, NULL, '66666666-6666-6666-6666-666666666601', 30),
+('77777777-7777-7777-7777-777777777711', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 6A', 6, NULL, '66666666-6666-6666-6666-666666666602', 30),
+('77777777-7777-7777-7777-777777777712', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '55555555-5555-5555-5555-555555555501', 'Kelas 6B', 6, NULL, '66666666-6666-6666-6666-666666666606', 30)
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  grade_level = EXCLUDED.grade_level,
+  room_name = EXCLUDED.room_name,
+  homeroom_teacher_id = EXCLUDED.homeroom_teacher_id,
+  seat_quota = EXCLUDED.seat_quota;
+
+-- 5. Data 10 Mata Pelajaran
+INSERT INTO public.subjects (id, school_id, code, name, category, default_jp, kkm, is_active)
+VALUES
+('88888888-8888-8888-8888-888888888801', '11111111-1111-1111-1111-111111111101', 'PAI-01', 'Pendidikan Agama Islam', 'Wajib', 3, 75, TRUE),
+('88888888-8888-8888-8888-888888888802', '11111111-1111-1111-1111-111111111101', 'MAT-01', 'Matematika', 'Wajib', 4, 75, TRUE),
+('88888888-8888-8888-8888-888888888803', '11111111-1111-1111-1111-111111111101', 'BIN-01', 'Bahasa Indonesia', 'Wajib', 4, 75, TRUE),
+('88888888-8888-8888-8888-888888888804', '11111111-1111-1111-1111-111111111101', 'IPA-01', 'Ilmu Pengetahuan Alam', 'Wajib', 3, 75, TRUE),
+('88888888-8888-8888-8888-888888888805', '11111111-1111-1111-1111-111111111101', 'IPS-01', 'Ilmu Pengetahuan Sosial', 'Wajib', 3, 75, TRUE),
+('88888888-8888-8888-8888-888888888806', '11111111-1111-1111-1111-111111111101', 'ENG-01', 'Bahasa Inggris', 'Muatan Lokal', 2, 70, TRUE),
+('88888888-8888-8888-8888-888888888807', '11111111-1111-1111-1111-111111111101', 'PJK-01', 'Pendidikan Jasmani & Olahraga', 'Wajib', 3, 75, TRUE),
+('88888888-8888-8888-8888-888888888808', '11111111-1111-1111-1111-111111111101', 'SNB-01', 'Seni Budaya & Prakarya', 'Wajib', 2, 70, TRUE),
+('88888888-8888-8888-8888-888888888809', '11111111-1111-1111-1111-111111111101', 'THZ-01', 'Tahfidz & Tahsin Al-Qur''an', 'Diniyah / Tahfidz', 4, 80, TRUE),
+('88888888-8888-8888-8888-888888888810', '11111111-1111-1111-1111-111111111101', 'ARB-01', 'Bahasa Arab Dasar', 'Diniyah / Tahfidz', 2, 75, TRUE)
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  default_jp = EXCLUDED.default_jp,
+  kkm = EXCLUDED.kkm;
+
+-- 6. Penugasan Mengajar Awal (Teaching Assignments)
+INSERT INTO public.teaching_assignments (id, school_id, academic_year_id, class_id, subject_id, teacher_id, jp_per_week)
+VALUES
+('99999999-9999-9999-9999-999999999901', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777701', '88888888-8888-8888-8888-888888888802', '66666666-6666-6666-6666-666666666601', 4),
+('99999999-9999-9999-9999-999999999902', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777701', '88888888-8888-8888-8888-888888888803', '66666666-6666-6666-6666-666666666602', 4),
+('99999999-9999-9999-9999-999999999903', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777701', '88888888-8888-8888-8888-888888888809', '66666666-6666-6666-6666-666666666603', 4),
+('99999999-9999-9999-9999-999999999904', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777701', '88888888-8888-8888-8888-888888888801', '66666666-6666-6666-6666-666666666604', 3),
+('99999999-9999-9999-9999-999999999905', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777702', '88888888-8888-8888-8888-888888888802', '66666666-6666-6666-6666-666666666601', 4),
+('99999999-9999-9999-9999-999999999906', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777702', '88888888-8888-8888-8888-888888888803', '66666666-6666-6666-6666-666666666602', 4),
+('99999999-9999-9999-9999-999999999907', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777703', '88888888-8888-8888-8888-888888888804', '66666666-6666-6666-6666-666666666605', 3),
+('99999999-9999-9999-9999-999999999908', '11111111-1111-1111-1111-111111111101', '44444444-4444-4444-4444-444444444401', '77777777-7777-7777-7777-777777777704', '88888888-8888-8888-8888-888888888805', '66666666-6666-6666-6666-666666666606', 3)
+ON CONFLICT (id) DO NOTHING;
+
+-- 7. Seed Siswa Contoh (22 Siswa per Rombel untuk 12 Kelas = 264 Siswa, Okupansi 73%)
+DO $$
+DECLARE
+    v_class_id UUID;
+    v_student_idx INT;
+    v_first_names TEXT[] := ARRAY['Ahmad', 'Muhammad', 'Fathir', 'Zaid', 'Bilal', 'Rafi', 'Daffa', 'Faris', 'Aisyah', 'Fatimah', 'Maryam', 'Khadijah', 'Zahra', 'Salma', 'Naila', 'Hana', 'Rayhan', 'Yusuf', 'Ibrahim', 'Ali', 'Hamzah', 'Naufal'];
+    v_last_names TEXT[] := ARRAY['Pratama', 'Hidayat', 'Santoso', 'Saputra', 'Kurniawan', 'Ramadhan', 'Wijaya', 'Kusuma', 'Putri', 'Lestari', 'Wulandari', 'Utami', 'Rahmawati', 'Anggraini', 'Mahendra', 'Firmansyah', 'Zulkarnain', 'Wardhana', 'Setiawan', 'Nugraha', 'Al-Ghifari', 'Al-Fatih'];
+    v_classes UUID[] := ARRAY[
+        '77777777-7777-7777-7777-777777777701'::UUID,
+        '77777777-7777-7777-7777-777777777702'::UUID,
+        '77777777-7777-7777-7777-777777777703'::UUID,
+        '77777777-7777-7777-7777-777777777704'::UUID,
+        '77777777-7777-7777-7777-777777777705'::UUID,
+        '77777777-7777-7777-7777-777777777706'::UUID,
+        '77777777-7777-7777-7777-777777777707'::UUID,
+        '77777777-7777-7777-7777-777777777708'::UUID,
+        '77777777-7777-7777-7777-777777777709'::UUID,
+        '77777777-7777-7777-7777-777777777710'::UUID,
+        '77777777-7777-7777-7777-777777777711'::UUID,
+        '77777777-7777-7777-7777-777777777712'::UUID
+    ];
+    v_full_name TEXT;
+    v_nis TEXT;
+    v_gender TEXT;
+    v_total_inserted INT := 0;
+BEGIN
+    SELECT COUNT(*) INTO v_total_inserted FROM public.students WHERE school_id = '11111111-1111-1111-1111-111111111101';
+    
+    IF v_total_inserted < 264 THEN
+        FOR i IN 1..12 LOOP
+            v_class_id := v_classes[i];
+            FOR v_student_idx IN 1..22 LOOP
+                v_full_name := v_first_names[((i * 3 + v_student_idx - 1) % 22) + 1] || ' ' || v_last_names[((i * 5 + v_student_idx - 1) % 22) + 1];
+                v_nis := '2026' || LPAD(i::TEXT, 2, '0') || LPAD(v_student_idx::TEXT, 2, '0');
+                v_gender := CASE WHEN v_student_idx % 2 = 0 THEN 'L' ELSE 'P' END;
+                
+                INSERT INTO public.students (school_id, cohort_id, class_id, full_name, nis, nisn, gender, status)
+                VALUES (
+                    '11111111-1111-1111-1111-111111111101',
+                    '55555555-5555-5555-5555-555555555501',
+                    v_class_id,
+                    v_full_name,
+                    v_nis,
+                    '00' || v_nis,
+                    v_gender,
+                    'active'
+                )
+                ON CONFLICT DO NOTHING;
+            END LOOP;
+        END LOOP;
+    END IF;
+END $$;

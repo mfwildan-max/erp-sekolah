@@ -212,20 +212,32 @@ export function DashboardSidebar() {
                   Tingkatan Kelas
                 </Link>
                 <Link
-                  href="#kelas"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  href="/classes"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
+                    pathname === "/classes"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
                 >
                   Kelas & Rombel
                 </Link>
                 <Link
-                  href="#mata-pelajaran"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  href="/subjects"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
+                    pathname === "/subjects"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
                 >
                   Mata Pelajaran
                 </Link>
                 <Link
-                  href="#penugasan-mengajar"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  href="/teaching-assignments"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
+                    pathname === "/teaching-assignments"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
                 >
                   Penugasan Mengajar
                 </Link>
