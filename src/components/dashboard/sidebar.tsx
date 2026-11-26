@@ -23,6 +23,8 @@ import {
   ChevronRight,
   UserCheck,
   Menu,
+  CalendarCheck,
+  Clock,
 } from "lucide-react";
 import { INITIAL_SCHOOLS, School } from "@/lib/rbac/permissions-data";
 
@@ -256,10 +258,38 @@ export function DashboardSidebar() {
 
           <Link
             href="/dashboard"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/dashboard"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <LayoutDashboard className="w-4 h-4 text-slate-500" />
             <span>Dashboard</span>
+          </Link>
+
+          <Link
+            href="/attendance"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/attendance"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <CalendarCheck className="w-4 h-4 text-slate-500" />
+            <span>Absensi Siswa</span>
+          </Link>
+
+          <Link
+            href="/absensi-saya"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/absensi-saya"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <Clock className="w-4 h-4 text-slate-500" />
+            <span>Absensi Saya & Izin</span>
           </Link>
 
           <Link
@@ -328,16 +358,24 @@ export function DashboardSidebar() {
           </p>
 
           <Link
-            href="#pegawai-guru"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/teachers"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/teachers"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <UserCheck className="w-4 h-4 text-slate-500" />
             <span>Data Pegawai & Guru</span>
           </Link>
 
           <Link
-            href="#siswa-wali"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/students"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/students"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <Users className="w-4 h-4 text-slate-500" />
             <span>Data Siswa & Wali</span>
