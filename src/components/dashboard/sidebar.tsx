@@ -30,6 +30,7 @@ import { INITIAL_SCHOOLS, School } from "@/lib/rbac/permissions-data";
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
   const [activeSchool, setActiveSchool] = useState<School>(INITIAL_SCHOOLS[0]);
 
   // Accordion toggle states
@@ -41,6 +42,7 @@ export function DashboardSidebar() {
   });
 
   useEffect(() => {
+    setMounted(true);
     try {
       const saved = localStorage.getItem("active_school");
       if (saved) {
@@ -52,6 +54,8 @@ export function DashboardSidebar() {
       // Ignore
     }
   }, []);
+
+  const currentPath = mounted ? pathname : "";
 
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections((prev) => ({
@@ -119,11 +123,10 @@ export function DashboardSidebar() {
               <div className="pl-9 pr-1 space-y-0.5 pt-0.5">
                 <Link
                   href="/setup-tenant/school"
-                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
-                    pathname === "/setup-tenant/school"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/setup-tenant/school"
                       ? "bg-blue-50 text-blue-600 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   Pengaturan Sekolah
                 </Link>
@@ -135,11 +138,10 @@ export function DashboardSidebar() {
                 </Link>
                 <Link
                   href="/setup-tenant/roles"
-                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
-                    pathname === "/setup-tenant/roles"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/setup-tenant/roles"
                       ? "bg-blue-50 text-blue-600 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   Peran & Akses
                 </Link>
@@ -215,31 +217,28 @@ export function DashboardSidebar() {
                 </Link>
                 <Link
                   href="/classes"
-                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
-                    pathname === "/classes"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/classes"
                       ? "bg-blue-50 text-blue-600 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   Kelas & Rombel
                 </Link>
                 <Link
                   href="/subjects"
-                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
-                    pathname === "/subjects"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/subjects"
                       ? "bg-blue-50 text-blue-600 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   Mata Pelajaran
                 </Link>
                 <Link
                   href="/teaching-assignments"
-                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
-                    pathname === "/teaching-assignments"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/teaching-assignments"
                       ? "bg-blue-50 text-blue-600 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   Penugasan Mengajar
                 </Link>
@@ -258,11 +257,10 @@ export function DashboardSidebar() {
 
           <Link
             href="/dashboard"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/dashboard"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/dashboard"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <LayoutDashboard className="w-4 h-4 text-slate-500" />
             <span>Dashboard</span>
@@ -270,11 +268,10 @@ export function DashboardSidebar() {
 
           <Link
             href="/attendance"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/attendance"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/attendance"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <CalendarCheck className="w-4 h-4 text-slate-500" />
             <span>Absensi Siswa</span>
@@ -282,35 +279,43 @@ export function DashboardSidebar() {
 
           <Link
             href="/absensi-saya"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/absensi-saya"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/absensi-saya"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <Clock className="w-4 h-4 text-slate-500" />
             <span>Absensi Saya & Izin</span>
           </Link>
 
           <Link
-            href="#ppdb"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/ppdb"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/ppdb"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
           >
             <ClipboardCheck className="w-4 h-4 text-slate-500" />
             <span>PPDB</span>
           </Link>
 
           <Link
-            href="#cbt"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/cbt/exams"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath.startsWith("/cbt")
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
           >
             <Laptop className="w-4 h-4 text-slate-500" />
             <span>CBT</span>
           </Link>
 
           <Link
-            href="#keuangan"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/finance"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/finance"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
           >
             <Wallet className="w-4 h-4 text-slate-500" />
             <span>Keuangan</span>
@@ -326,11 +331,10 @@ export function DashboardSidebar() {
 
           <Link
             href="/academic-studio"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/academic-studio"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/academic-studio"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <FileText className="w-4 h-4 text-slate-500" />
             <span>Academic Studio</span>
@@ -338,11 +342,10 @@ export function DashboardSidebar() {
 
           <Link
             href="/tahfidz"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/tahfidz"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/tahfidz"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <BookMarked className="w-4 h-4 text-slate-500" />
             <span>Halaqoh & Tahfidz</span>
@@ -359,11 +362,10 @@ export function DashboardSidebar() {
 
           <Link
             href="/teachers"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/teachers"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/teachers"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <UserCheck className="w-4 h-4 text-slate-500" />
             <span>Data Pegawai & Guru</span>
@@ -371,11 +373,10 @@ export function DashboardSidebar() {
 
           <Link
             href="/students"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              pathname === "/students"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/students"
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
-            }`}
+              }`}
           >
             <Users className="w-4 h-4 text-slate-500" />
             <span>Data Siswa & Wali</span>
