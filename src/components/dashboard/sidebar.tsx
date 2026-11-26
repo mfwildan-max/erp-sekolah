@@ -122,8 +122,8 @@ export function DashboardSidebar() {
             {openSections.platformFoundation && (
               <div className="pl-9 pr-1 space-y-0.5 pt-0.5">
                 <Link
-                  href="/setup-tenant/school"
-                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/setup-tenant/school"
+                  href="/settings/school"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/settings/school"
                       ? "bg-blue-50 text-blue-600 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
@@ -131,8 +131,11 @@ export function DashboardSidebar() {
                   Pengaturan Sekolah
                 </Link>
                 <Link
-                  href="#aturan-absensi"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                  href="/settings/attendance-rules"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/settings/attendance-rules"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
                 >
                   Aturan Absensi
                 </Link>
@@ -146,8 +149,11 @@ export function DashboardSidebar() {
                   Peran & Akses
                 </Link>
                 <Link
-                  href="#kelola-menu"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                  href="/settings/menus"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/settings/menus"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
                 >
                   Kelola Menu
                 </Link>
@@ -175,8 +181,12 @@ export function DashboardSidebar() {
             {openSections.academicCalendar && (
               <div className="pl-9 pr-1 space-y-0.5 pt-0.5">
                 <Link
-                  href="#tahun-ajaran"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  href="/academic-years"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
+                    currentPath === "/academic-years"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
                 >
                   Tahun Ajaran
                 </Link>
@@ -204,14 +214,22 @@ export function DashboardSidebar() {
             {openSections.academicStructure && (
               <div className="pl-9 pr-1 space-y-0.5 pt-0.5">
                 <Link
-                  href="#angkatan"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  href="/cohorts"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
+                    currentPath === "/cohorts"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
                 >
                   Angkatan (Batch)
                 </Link>
                 <Link
-                  href="#tingkatan-kelas"
-                  className="block py-1.5 px-2.5 rounded-md text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  href="/grade-levels"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${
+                    currentPath === "/grade-levels"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
                 >
                   Tingkatan Kelas
                 </Link>
@@ -322,8 +340,12 @@ export function DashboardSidebar() {
           </Link>
 
           <Link
-            href="#pembelajaran"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/teaching-assignments"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              currentPath === "/teaching-assignments"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <BookOpen className="w-4 h-4 text-slate-500" />
             <span>Pembelajaran</span>
@@ -383,11 +405,11 @@ export function DashboardSidebar() {
           </Link>
 
           <Link
-            href="#surat"
+            href="/settings/school"
             className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
           >
             <FileText className="w-4 h-4 text-slate-500" />
-            <span>Surat-Menyurat</span>
+            <span>Profil & Surat Sekolah</span>
           </Link>
         </div>
       </div>
