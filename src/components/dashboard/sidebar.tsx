@@ -325,27 +325,27 @@ export function DashboardSidebar() {
           </Link>
 
           <Link
-            href="#perangkat-ajar"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/academic-studio"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/academic-studio"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <FileText className="w-4 h-4 text-slate-500" />
-            <span>Perangkat Ajar</span>
+            <span>Academic Studio</span>
           </Link>
 
           <Link
-            href="#halaqoh"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
-          >
-            <Users className="w-4 h-4 text-slate-500" />
-            <span>Halaqoh</span>
-          </Link>
-
-          <Link
-            href="#tahfidz"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/tahfidz"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              pathname === "/tahfidz"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <BookMarked className="w-4 h-4 text-slate-500" />
-            <span>Tahfidz</span>
+            <span>Halaqoh & Tahfidz</span>
           </Link>
         </div>
 
