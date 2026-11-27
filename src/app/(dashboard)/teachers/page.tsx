@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
 import { getTeachersData } from "@/lib/attendance/actions";
 import { TeachersClient } from "@/components/master/teachers-client";
@@ -12,6 +13,7 @@ export const metadata = {
 export const instant = false;
 
 async function TeachersContent() {
+  await connection();
   const cookieStore = await cookies();
   const schoolId = cookieStore.get("active_school_id")?.value || INITIAL_SCHOOLS[0].id;
   const data = await getTeachersData(schoolId);

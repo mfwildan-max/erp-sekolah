@@ -28,8 +28,8 @@ import { createClient } from "@/lib/supabase/client";
 export function LoginForm() {
   const router = useRouter();
   const [selectedSchool, setSelectedSchool] = useState<School>(INITIAL_SCHOOLS[0]);
-  const [username, setUsername] = useState("yayasan@cendekia-mulia.edupiere.id");
-  const [password, setPassword] = useState("••••••••••••");
+  const [username, setUsername] = useState("admin@cendekiamulia.sch.id");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -39,41 +39,40 @@ export function LoginForm() {
     setIsLoading(true);
     setErrorMessage("");
 
+    if (!username.trim() || !password) {
+      setErrorMessage("Email dan kata sandi wajib diisi.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: username.trim(),
+        password,
+      });
+
+      if (error) {
+        setErrorMessage(
+          error.message === "Invalid login credentials"
+            ? "Email atau kata sandi salah. Pastikan akun sudah dibuat di Supabase Auth."
+            : error.message
+        );
+        setIsLoading(false);
+        return;
+      }
+
       // Simpan preferensi unit sekolah aktif ke cookie dan localStorage
       document.cookie = `active_school_id=${selectedSchool.id}; path=/; max-age=2592000`;
       localStorage.setItem("active_school", JSON.stringify(selectedSchool));
 
-      // Coba autentikasi via Supabase jika kredensial sudah dikonfigurasi
-      const supabase = createClient();
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-      if (
-        supabaseUrl &&
-        !supabaseUrl.includes("your-project.supabase.co") &&
-        username.includes("@")
-      ) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: username,
-          password: password,
-        });
-
-        if (error) {
-          console.warn("Supabase auth notice:", error.message);
-          // Bila kredensial pengujian lokal berbeda, lanjutkan dengan notifikasi
-        }
-      }
-
-      // Berpindah ke dashboard unit sekolah / halaman rbac
-      setTimeout(() => {
-        router.push("/setup-tenant/roles");
-      }, 500);
+      router.push("/dashboard");
+      router.refresh();
     } catch (err: unknown) {
-      console.error("Login error:", err);
-      // Fallback tetap mengizinkan demonstrasi dashboard
-      router.push("/setup-tenant/roles");
-    } finally {
-      setTimeout(() => setIsLoading(false), 500);
+      setErrorMessage(
+        err instanceof Error ? err.message : "Terjadi kesalahan saat masuk ke akun."
+      );
+      setIsLoading(false);
     }
   };
 

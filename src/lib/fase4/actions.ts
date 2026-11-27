@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
 import { AcademicYear, Subject, Teacher } from "@/lib/academic/types";
@@ -60,6 +61,7 @@ function computeQualityLabel(records: TahfidzRecord[]): string {
 export async function getTahfidzContext(
   schoolId?: string
 ): Promise<TahfidzContextData> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const supabase = await createClient();
   const todayStr = new Date().toISOString().split("T")[0];

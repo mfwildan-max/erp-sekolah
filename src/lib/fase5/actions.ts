@@ -2,7 +2,9 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { sendWaNotification } from "@/lib/notifications/wa";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
 import { AcademicYear, Subject } from "@/lib/academic/types";
 import { FALLBACK_ACADEMIC_YEARS, FALLBACK_SUBJECTS } from "@/lib/academic/fallback-data";
@@ -353,6 +355,7 @@ export async function deleteCbtQuestion(id: string) {
 export async function getCbtExamsContext(
   schoolId?: string
 ): Promise<CbtExamsContextData> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const supabase = await createClient();
 
@@ -482,6 +485,7 @@ export async function deleteCbtExam(id: string) {
 // 3. MODUL KEUANGAN
 // =========================================================================
 export async function getFinanceContext(schoolId?: string): Promise<FinanceContextData> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const supabase = await createClient();
 
@@ -598,7 +602,7 @@ export async function recordInvoicePayment(payload: {
 }) {
   const supabase = await createClient();
   try {
-    const { error } = await supabase
+    const { data: updatedInvoice, error } = await supabase
       .from("finance_invoices")
       .update({
         status: "paid",
@@ -606,9 +610,22 @@ export async function recordInvoicePayment(payload: {
         paid_at: new Date().toISOString(),
         notes: payload.notes?.trim() || `Pembayaran dicatat via ${payload.payment_method}`,
       })
-      .eq("id", payload.id);
+      .eq("id", payload.id)
+      .select("school_id, title, invoice_number, amount")
+      .single();
 
     if (error) return { success: false, error: error.message };
+
+    if (updatedInvoice) {
+      await sendWaNotification({
+        school_id: updatedInvoice.school_id,
+        recipient_name: "Wali Murid",
+        recipient_phone: "081200000002",
+        event_type: "finance_payment",
+        message: `[Edupiere] Terima kasih, pembayaran ${updatedInvoice.title} (${updatedInvoice.invoice_number}) sebesar Rp ${Number(updatedInvoice.amount).toLocaleString("id-ID")} telah LUNAS via ${payload.payment_method}.`,
+      });
+    }
+
     revalidatePath("/finance");
     return { success: true };
   } catch (err: unknown) {

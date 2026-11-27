@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
 import { AcademicYear, Cohort } from "@/lib/academic/types";
@@ -59,6 +60,7 @@ const FALLBACK_GRADE_LEVELS = (schoolId: string): GradeLevelItem[] => [
 export async function getDashboardSummary(
   schoolId?: string
 ): Promise<DashboardSummaryData> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const supabase = await createClient();
   const today = new Date().toISOString().split("T")[0];

@@ -65,7 +65,7 @@ export function DashboardSidebar() {
   };
 
   return (
-    <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col h-screen sticky top-0 overflow-y-auto select-none">
+    <aside className="w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 overflow-y-auto select-none transition-colors">
       {/* 1. Header Logo Edupiere */}
       <div className="h-16 px-5 border-b border-slate-200 flex items-center gap-2.5 shrink-0">
         <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
@@ -156,6 +156,15 @@ export function DashboardSidebar() {
                     }`}
                 >
                   Kelola Menu
+                </Link>
+                <Link
+                  href="/settings/notifications"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/settings/notifications"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                >
+                  Notifikasi WhatsApp
                 </Link>
               </div>
             )}

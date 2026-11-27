@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import {
   Users,
   UserCheck,
@@ -86,6 +87,7 @@ const QUICK_LINKS = [
 ];
 
 async function DashboardContent() {
+  await connection();
   const cookieStore = await cookies();
   const schoolId = cookieStore.get("active_school_id")?.value || INITIAL_SCHOOLS[0].id;
   const summary = await getDashboardSummary(schoolId);

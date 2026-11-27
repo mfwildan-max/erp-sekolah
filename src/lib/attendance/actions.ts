@@ -2,7 +2,9 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { sendWaNotification } from "@/lib/notifications/wa";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
 import { AcademicYear, ClassItem, Cohort, Teacher } from "@/lib/academic/types";
 import {
@@ -286,6 +288,7 @@ export async function getStudentAttendanceContext(
   students: StudentWithClass[];
   attendances: Record<string, { status: AttendanceStatusCode; note: string }>;
 }> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const targetDate = dateStr || new Date().toISOString().split("T")[0];
   const supabase = await createClient();
@@ -428,6 +431,15 @@ export async function saveStudentAttendancesBatch(payload: {
 
     if (error) return { success: false, error: error.message };
 
+    const presentCount = payload.rows.filter((r) => r.status === "H" || r.status === "T").length;
+    await sendWaNotification({
+      school_id: targetSchoolId,
+      recipient_name: "Wali Kelas & Orang Tua",
+      recipient_phone: "081200000001",
+      event_type: "attendance_daily",
+      message: `[Edupiere] Rekap absensi tanggal ${payload.date} disimpan: ${presentCount}/${payload.rows.length} siswa hadir/terlambat.`,
+    });
+
     revalidatePath("/attendance");
     return { success: true };
   } catch (err: unknown) {
@@ -444,6 +456,7 @@ export async function getTeacherSelfAttendanceContext(schoolId?: string): Promis
   teacherAttendances: TeacherAttendanceRecord[];
   leaveRequests: LeaveRequestRecord[];
 }> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const supabase = await createClient();
 
