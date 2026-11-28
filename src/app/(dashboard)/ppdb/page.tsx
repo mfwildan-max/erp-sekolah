@@ -10,15 +10,16 @@ export const metadata = {
   description: "Setup gelombang pendaftaran dan verifikasi calon peserta didik baru",
 };
 
-export const instant = false;
 
 async function PpdbContent() {
   await connection();
   const cookieStore = await cookies();
   const schoolId = cookieStore.get("active_school_id")?.value || INITIAL_SCHOOLS[0].id;
+  const schoolSlug =
+    INITIAL_SCHOOLS.find((s) => s.id === schoolId)?.slug || INITIAL_SCHOOLS[0].slug;
   const data = await getPpdbContext(schoolId);
 
-  return <PpdbClient schoolId={schoolId} initialData={data} />;
+  return <PpdbClient schoolId={schoolId} schoolSlug={schoolSlug} initialData={data} />;
 }
 
 function PpdbSkeleton() {

@@ -6,7 +6,6 @@ export const metadata = {
   description: "Kelola nama dan email akun pengguna yang sedang login",
 };
 
-export const instant = false;
 
 export default function SettingsProfilePage() {
   return (

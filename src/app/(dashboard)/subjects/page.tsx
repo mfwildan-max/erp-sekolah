@@ -11,7 +11,6 @@ export const metadata = {
   description: "Kelola Mata Pelajaran, Kurikulum, dan Beban Jam Pelajaran",
 };
 
-export const instant = false;
 
 async function SubjectsContent({ schoolId }: { schoolId: string }) {
   const subjects = await getSubjects(schoolId);

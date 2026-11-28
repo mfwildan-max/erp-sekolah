@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ClipboardCheck,
@@ -13,6 +14,10 @@ import {
   CreditCard,
   X,
   Loader2,
+  Link2,
+  Copy,
+  Check,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +33,7 @@ import {
 
 interface PpdbClientProps {
   schoolId: string;
+  schoolSlug?: string;
   initialData: PpdbContextData;
 }
 
@@ -45,8 +51,9 @@ function formatRupiah(num: number) {
   }).format(num);
 }
 
-export function PpdbClient({ schoolId, initialData }: PpdbClientProps) {
+export function PpdbClient({ schoolId, schoolSlug = "sdit-cendekia", initialData }: PpdbClientProps) {
   const router = useRouter();
+  const [copiedLink, setCopiedLink] = useState(false);
   const [search, setSearch] = useState("");
   const [waveFilter, setWaveFilter] = useState("all");
   const [docFilter, setDocFilter] = useState("all");
@@ -182,12 +189,57 @@ export function PpdbClient({ schoolId, initialData }: PpdbClientProps) {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
           Penerimaan Peserta Didik Baru (PPDB)
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
           Kelola gelombang pendaftaran, verifikasi berkas calon siswa, dan status pembayaran formulir.
         </p>
+      </div>
+
+      {/* Link Pendaftaran Aktif */}
+      <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <Link2 className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Link Pendaftaran Aktif (Publik)
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Bagikan tautan formulir PPDB online ini kepada calon orang tua/wali siswa:
+            </p>
+            <code className="inline-block mt-1 text-[11px] font-mono bg-white dark:bg-slate-900 px-2.5 py-1 rounded-lg border border-blue-100 dark:border-slate-800 text-blue-700 dark:text-blue-400">
+              /ppdb/register/{schoolSlug}
+            </code>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              const url = `${window.location.origin}/ppdb/register/${schoolSlug}`;
+              navigator.clipboard.writeText(url);
+              setCopiedLink(true);
+              setTimeout(() => setCopiedLink(false), 2000);
+            }}
+            className="gap-1.5"
+          >
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedLink ? "Link Disalin!" : "Salin Link"}
+          </Button>
+          <Link
+            href={`/ppdb/register/${schoolSlug}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+          >
+            Buka Formulir
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </div>
 
       {/* KPI Cards */}

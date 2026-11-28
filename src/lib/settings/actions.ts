@@ -150,6 +150,7 @@ export async function getDashboardSummary(
 export async function getSchoolProfile(
   schoolId?: string
 ): Promise<SchoolProfileData> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(schoolId);
   const supabase = await createClient();
   const fallbackSchool =
@@ -171,9 +172,18 @@ export async function getSchoolProfile(
     id: fallbackSchool.id,
     name: fallbackSchool.name,
     slug: fallbackSchool.slug,
-    code: "SDIT-01",
+    code: fallbackSchool.code,
     level: fallbackSchool.level,
-    address: "Jl. Pendidikan Cendekia No. 12, Jakarta",
+    foundation_name: fallbackSchool.foundation_name,
+    npsn: "20109988",
+    city: "Jakarta Selatan",
+    website: "https://cendekiamulia.sch.id",
+    principal_name: "Umar Rahayu, M.Pd.",
+    principal_nip: "198205122009031004",
+    logo_url: null,
+    stamp_url: null,
+    is_active: true,
+    address: "Jl. Pendidikan Cendekia No. 12, Jakarta Selatan",
     phone: "021-5550192",
     email: "info@cendekiamulia.sch.id",
     custom_domain: "",
@@ -191,6 +201,14 @@ export async function updateSchoolProfile(payload: {
   id: string;
   name: string;
   level: string;
+  foundation_name?: string;
+  npsn?: string;
+  city?: string;
+  website?: string;
+  principal_name?: string;
+  principal_nip?: string;
+  logo_url?: string | null;
+  stamp_url?: string | null;
   address: string;
   phone: string;
   email: string;
@@ -199,6 +217,7 @@ export async function updateSchoolProfile(payload: {
   max_teachers: number;
   custom_domain?: string;
 }) {
+  await connection();
   const supabase = await createClient();
   try {
     const { error } = await supabase
@@ -206,6 +225,14 @@ export async function updateSchoolProfile(payload: {
       .update({
         name: payload.name.trim(),
         level: payload.level,
+        foundation_name: payload.foundation_name?.trim() || null,
+        npsn: payload.npsn?.trim() || null,
+        city: payload.city?.trim() || null,
+        website: payload.website?.trim() || null,
+        principal_name: payload.principal_name?.trim() || null,
+        principal_nip: payload.principal_nip?.trim() || null,
+        logo_url: payload.logo_url || null,
+        stamp_url: payload.stamp_url || null,
         address: payload.address.trim() || null,
         phone: payload.phone.trim() || null,
         email: payload.email.trim() || null,
@@ -219,6 +246,7 @@ export async function updateSchoolProfile(payload: {
     if (error) return { success: false, error: error.message };
     revalidatePath("/settings/school");
     revalidatePath("/dashboard");
+    revalidatePath("/rapor");
     return { success: true };
   } catch (err: unknown) {
     return {

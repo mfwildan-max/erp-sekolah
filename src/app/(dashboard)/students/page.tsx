@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen data induk siswa dan penempatan rombongan belajar",
 };
 
-export const instant = false;
 
 async function StudentsContent() {
   await connection();

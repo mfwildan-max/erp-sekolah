@@ -10,7 +10,6 @@ export const metadata = {
   description: "Absensi mandiri guru dan manajemen persetujuan izin guru maupun siswa",
 };
 
-export const instant = false;
 
 async function TeacherSelfAttendanceContent() {
   await connection();

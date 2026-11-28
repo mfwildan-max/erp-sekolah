@@ -14,7 +14,7 @@ export interface WaLogItem {
   event_type: string;
   message: string;
   provider: string;
-  status: "Terkirim" | "Gagal" | string;
+  status: "Terkirim" | "Gagal" | "Simulasi / Token Kosong" | string;
   error_message?: string | null;
   created_at: string;
 }
@@ -44,19 +44,6 @@ const FALLBACK_WA_LOGS = (schoolId: string): WaLogItem[] => [
     provider: "fonnte",
     status: "Terkirim",
     error_message: null,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "20202020-0000-0000-0000-000000000003",
-    school_id: schoolId,
-    recipient_name: "Wali Bilal Ramadhan Hakim",
-    recipient_phone: "081200009999",
-    event_type: "attendance_daily",
-    message:
-      "[Edupiere] Informasi kehadiran: ananda Bilal Ramadhan Hakim tercatat TERLAMBAT 10 menit hari ini.",
-    provider: "wablas",
-    status: "Gagal",
-    error_message: "Nomor WhatsApp tidak terdaftar atau token webhook belum dikonfigurasi",
     created_at: new Date().toISOString(),
   },
 ];
@@ -94,8 +81,8 @@ export async function getWaLogs(schoolId?: string): Promise<WaLogItem[]> {
 }
 
 /**
- * Mengirim notifikasi WA (siap dihubungkan ke webhook Fonnte / Wablas via WA_WEBHOOK_URL & WA_API_TOKEN)
- * serta mencatat hasilnya ke tabel public.wa_logs.
+ * Mengirim notifikasi WhatsApp nyata melalui konfigurasi `school_notification_settings`
+ * (Fonnte via FormData atau Wablas via JSON) dan mencatat hasilnya ke tabel `wa_logs`.
  */
 export async function sendWaNotification(payload: {
   school_id?: string;
@@ -103,34 +90,102 @@ export async function sendWaNotification(payload: {
   recipient_phone: string;
   event_type: string;
   message: string;
-  provider?: "fonnte" | "wablas";
-}) {
+  provider?: "fonnte" | "wablas" | string;
+}): Promise<{
+  success: boolean;
+  status?: string;
+  errorMessage?: string | null;
+  error?: string;
+}> {
+  await connection();
   const targetSchoolId = await getTargetSchoolId(payload.school_id);
   const supabase = await createClient();
-  const provider = payload.provider || (process.env.WA_PROVIDER as "fonnte" | "wablas") || "fonnte";
-  const webhookUrl = process.env.WA_WEBHOOK_URL;
-  const apiToken = process.env.WA_API_TOKEN;
 
-  let status: "Terkirim" | "Gagal" = "Terkirim";
+  let provider = payload.provider || process.env.WA_PROVIDER || "fonnte";
+  let webhookUrl = process.env.WA_WEBHOOK_URL || "";
+  let apiToken = process.env.WA_API_TOKEN || "";
+  let targetPhone = payload.recipient_phone.trim();
+
+  try {
+    const { data: cfg } = await supabase
+      .from("school_notification_settings")
+      .select("wa_provider, wa_webhook_url, wa_api_token, admin_wa")
+      .eq("school_id", targetSchoolId)
+      .maybeSingle();
+
+    if (cfg) {
+      if (cfg.wa_provider) provider = cfg.wa_provider;
+      if (cfg.wa_webhook_url) webhookUrl = cfg.wa_webhook_url;
+      if (cfg.wa_api_token) apiToken = cfg.wa_api_token;
+      if (!targetPhone && cfg.admin_wa) targetPhone = cfg.admin_wa;
+    }
+  } catch {
+    // Gunakan fallback env
+  }
+
+  let status: "Terkirim" | "Gagal" | "Simulasi / Token Kosong" = "Simulasi / Token Kosong";
   let errorMessage: string | null = null;
 
-  if (webhookUrl && apiToken) {
+  if (!apiToken.trim()) {
+    status = "Simulasi / Token Kosong";
+    errorMessage = "API Token WA belum diisi di Pengaturan Gateway Sekolah.";
+  } else if (!targetPhone) {
+    status = "Gagal";
+    errorMessage = "Nomor WhatsApp tujuan kosong.";
+  } else if (provider.toLowerCase() === "fonnte") {
+    const endpoint = webhookUrl.trim() || "https://api.fonnte.com/send";
     try {
-      const res = await fetch(webhookUrl, {
+      const formData = new FormData();
+      formData.append("target", targetPhone);
+      formData.append("message", payload.message);
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: apiToken.trim(),
+        },
+        body: formData,
+      });
+
+      const json = await res.json().catch(() => null);
+      if (res.ok && json && json.status === true) {
+        status = "Terkirim";
+        errorMessage = null;
+      } else {
+        status = "Gagal";
+        errorMessage =
+          json?.reason ||
+          json?.detail ||
+          json?.message ||
+          `HTTP ${res.status} dari Fonnte`;
+      }
+    } catch (err: unknown) {
+      status = "Gagal";
+      errorMessage = err instanceof Error ? err.message : "Gagal menghubungi API Fonnte";
+    }
+  } else {
+    const endpoint = webhookUrl.trim() || "https://solo.wablas.com/api/send-message";
+    try {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: apiToken,
+          Authorization: apiToken.trim(),
         },
         body: JSON.stringify({
-          target: payload.recipient_phone,
-          phone: payload.recipient_phone,
+          phone: targetPhone,
+          target: targetPhone,
           message: payload.message,
         }),
       });
-      if (!res.ok) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && (!json || json.status !== false)) {
+        status = "Terkirim";
+        errorMessage = null;
+      } else {
         status = "Gagal";
-        errorMessage = `HTTP ${res.status} dari gateway ${provider}`;
+        errorMessage =
+          json?.message || json?.reason || `HTTP ${res.status} dari gateway ${provider}`;
       }
     } catch (err: unknown) {
       status = "Gagal";
@@ -142,7 +197,7 @@ export async function sendWaNotification(payload: {
     await supabase.from("wa_logs").insert({
       school_id: targetSchoolId,
       recipient_name: payload.recipient_name,
-      recipient_phone: payload.recipient_phone,
+      recipient_phone: targetPhone || "-",
       event_type: payload.event_type,
       message: payload.message,
       provider,
@@ -150,11 +205,108 @@ export async function sendWaNotification(payload: {
       error_message: errorMessage,
     });
     revalidatePath("/settings/notifications");
-    return { success: true, status };
+    return { success: status === "Terkirim", status, errorMessage };
   } catch (err: unknown) {
     return {
       success: false,
+      status,
+      errorMessage,
       error: err instanceof Error ? err.message : "Gagal mencatat log WA",
+    };
+  }
+}
+
+/**
+ * Mengirim email tes nyata via Brevo SMTP API (`https://api.brevo.com/v3/smtp/email`)
+ * menggunakan konfigurasi `school_notification_settings` sekolah aktif.
+ */
+export async function sendTestEmailNotification(payload: {
+  school_id?: string;
+  to_email?: string;
+  subject?: string;
+  message?: string;
+}): Promise<{ success: boolean; message: string }> {
+  await connection();
+  const targetSchoolId = await getTargetSchoolId(payload.school_id);
+  const supabase = await createClient();
+
+  let apiKey = process.env.BREVO_API_KEY || "";
+  let senderEmail = process.env.BREVO_SENDER_EMAIL || "";
+  let adminEmail = "";
+
+  try {
+    const { data: cfg } = await supabase
+      .from("school_notification_settings")
+      .select("admin_email, brevo_api_key, brevo_sender_email")
+      .eq("school_id", targetSchoolId)
+      .maybeSingle();
+
+    if (cfg) {
+      if (cfg.brevo_api_key) apiKey = cfg.brevo_api_key;
+      if (cfg.brevo_sender_email) senderEmail = cfg.brevo_sender_email;
+      if (cfg.admin_email) adminEmail = cfg.admin_email;
+    }
+  } catch {
+    // ignore
+  }
+
+  const targetEmail = (payload.to_email || adminEmail).trim();
+  if (!apiKey.trim()) {
+    return {
+      success: false,
+      message: "Brevo API Key belum diisi pada form Konfigurasi Email Kustom (Brevo).",
+    };
+  }
+  if (!senderEmail.trim()) {
+    return {
+      success: false,
+      message: "Email Pengirim (Sender Email) Brevo wajib diisi dan terverifikasi di Brevo.",
+    };
+  }
+  if (!targetEmail) {
+    return {
+      success: false,
+      message: "Email tujuan (Admin Email) belum diisi.",
+    };
+  }
+
+  const subject = payload.subject?.trim() || "Tes Notifikasi Email ERP Sekolah";
+  const bodyText =
+    payload.message?.trim() ||
+    "Ini adalah email uji coba dari sistem notifikasi sekolah menggunakan Brevo API.";
+
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": apiKey.trim(),
+      },
+      body: JSON.stringify({
+        sender: { email: senderEmail.trim() },
+        to: [{ email: targetEmail }],
+        subject,
+        htmlContent: `<div style="font-family:sans-serif;line-height:1.6"><h3>${subject}</h3><p>${bodyText}</p><hr/><small>Dikirim otomatis oleh Sistem Notifikasi Sekolah</small></div>`,
+      }),
+    });
+
+    const json = await res.json().catch(() => null);
+    if (res.ok) {
+      return {
+        success: true,
+        message: `Email berhasil dikirim ke ${targetEmail} (Message ID: ${json?.messageId || "OK"}).`,
+      };
+    }
+
+    return {
+      success: false,
+      message: json?.message || json?.code || `Brevo menolak permintaan (HTTP ${res.status}).`,
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : "Gagal menghubungi Brevo API.",
     };
   }
 }

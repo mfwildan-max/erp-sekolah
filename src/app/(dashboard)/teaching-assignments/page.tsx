@@ -11,7 +11,6 @@ export const metadata = {
   description: "Matriks Penugasan Guru Pengampu dan Monitoring Beban Jam Pelajaran",
 };
 
-export const instant = false;
 
 interface PageProps {
   searchParams: Promise<{ classId?: string }>;

@@ -18,6 +18,10 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isPublicRoute =
     pathname === "/login" ||
+    pathname === "/activate-parent" ||
+    pathname.startsWith("/exam") ||
+    pathname.startsWith("/portal") ||
+    pathname.startsWith("/ppdb/register") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/auth/");
 

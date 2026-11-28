@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen angkatan dan tahun masuk siswa",
 };
 
-export const instant = false;
 
 async function CohortsContent() {
   await connection();

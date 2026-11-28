@@ -2,23 +2,28 @@ import React, { Suspense } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
-import { getCbtExamsContext } from "@/lib/fase5/actions";
+import { getUpgradedExamsContext } from "@/lib/cbt/actions";
 import { ExamsClient } from "@/components/cbt/exams-client";
 
 export const metadata = {
   title: "Paket Ujian CBT - Edupiere",
-  description: "Manajemen paket ujian online (UKK, PAS, Tryout, Tes PPDB)",
+  description: "Manajemen paket ujian online, kode token, dan web link siswa",
 };
 
-export const instant = false;
 
 async function ExamsContent() {
   await connection();
   const cookieStore = await cookies();
   const schoolId = cookieStore.get("active_school_id")?.value || INITIAL_SCHOOLS[0].id;
-  const data = await getCbtExamsContext(schoolId);
+  const data = await getUpgradedExamsContext(schoolId);
 
-  return <ExamsClient schoolId={schoolId} initialData={data} />;
+  return (
+    <ExamsClient
+      schoolId={schoolId}
+      subjects={data.subjects}
+      exams={data.exams}
+    />
+  );
 }
 
 export default function CbtExamsPage() {

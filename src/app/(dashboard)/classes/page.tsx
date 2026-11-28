@@ -11,7 +11,6 @@ export const metadata = {
   description: "Master Rombongan Belajar, Kapasitas Bangku, dan Roster Siswa",
 };
 
-export const instant = false;
 
 async function ClassesContent({ schoolId }: { schoolId: string }) {
   const data = await getClassesWithOccupancy(schoolId);

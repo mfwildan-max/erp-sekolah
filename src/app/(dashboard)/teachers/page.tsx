@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen data induk guru dan tenaga kependidikan",
 };
 
-export const instant = false;
 
 async function TeachersContent() {
   await connection();

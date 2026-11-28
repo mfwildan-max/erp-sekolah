@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen tagihan SPP, Daftar Ulang, PPDB, dan pencatatan pembayaran",
 };
 
-export const instant = false;
 
 async function FinanceContent() {
   await connection();

@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen tingkatan kelas unit sekolah",
 };
 
-export const instant = false;
 
 async function GradeLevelsContent() {
   await connection();

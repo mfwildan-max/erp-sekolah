@@ -10,7 +10,6 @@ export const metadata = {
   description: "Monitoring setoran hafalan Al-Qur'an dan kelompok halaqoh santri",
 };
 
-export const instant = false;
 
 async function TahfidzContent() {
   await connection();

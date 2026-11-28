@@ -10,7 +10,6 @@ export const metadata = {
   description: "Edit profil unit sekolah, pola NIS, dan kuota kapasitas",
 };
 
-export const instant = false;
 
 async function SchoolSettingsContent() {
   await connection();

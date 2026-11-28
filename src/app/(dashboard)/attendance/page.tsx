@@ -10,7 +10,6 @@ export const metadata = {
   description: "Pencatatan kehadiran harian siswa per rombel",
 };
 
-export const instant = false;
 
 async function StudentAttendanceContent({
   searchParams,

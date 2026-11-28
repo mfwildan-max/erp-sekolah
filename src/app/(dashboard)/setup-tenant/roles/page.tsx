@@ -13,7 +13,6 @@ export const metadata = {
 };
 
 // Mencegah warning blocking route pada prerendering Next.js 16
-export const instant = false;
 
 async function RolesContent({ schoolId }: { schoolId: string }) {
   const { roles, permissions, rolePermissions, isSupabaseConnected, isSupabaseEmpty } =

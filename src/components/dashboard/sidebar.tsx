@@ -27,11 +27,17 @@ import {
   Clock,
 } from "lucide-react";
 import { INITIAL_SCHOOLS, School } from "@/lib/rbac/permissions-data";
+import { createClient } from "@/lib/supabase/client";
 
 export function DashboardSidebar() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [activeSchool, setActiveSchool] = useState<School>(INITIAL_SCHOOLS[0]);
+  const [schoolLogoUrl, setSchoolLogoUrl] = useState<string | null>(null);
+  const [appBrand, setAppBrand] = useState<{
+    app_name: string;
+    app_logo_url?: string | null;
+  }>({ app_name: "Edupiere", app_logo_url: null });
 
   // Accordion toggle states
   const [openSections, setOpenSections] = useState({
@@ -43,16 +49,65 @@ export function DashboardSidebar() {
 
   useEffect(() => {
     setMounted(true);
+    let currentSchoolId = INITIAL_SCHOOLS[0].id;
     try {
       const saved = localStorage.getItem("active_school");
       if (saved) {
         const parsed = JSON.parse(saved);
         const match = INITIAL_SCHOOLS.find((s) => s.id === parsed.id);
-        if (match) setActiveSchool(match);
+        if (match) {
+          setActiveSchool(match);
+          currentSchoolId = match.id;
+        }
+      }
+      const savedBrand = localStorage.getItem("app_branding");
+      if (savedBrand) {
+        const parsedBrand = JSON.parse(savedBrand);
+        if (parsedBrand?.app_name) setAppBrand(parsedBrand);
       }
     } catch {
       // Ignore
     }
+
+    const loadBranding = async () => {
+      try {
+        const supabase = createClient();
+        const [{ data: appRow }, { data: schoolRow }] = await Promise.all([
+          supabase.from("app_settings").select("app_name, app_logo_url").limit(1).maybeSingle(),
+          supabase.from("schools").select("logo_url, name, foundation_name").eq("id", currentSchoolId).maybeSingle(),
+        ]);
+        if (appRow?.app_name) {
+          setAppBrand({ app_name: appRow.app_name, app_logo_url: appRow.app_logo_url });
+        }
+        if (schoolRow?.logo_url) {
+          setSchoolLogoUrl(schoolRow.logo_url);
+        }
+        if (schoolRow?.name) {
+          setActiveSchool((prev) => ({
+            ...prev,
+            name: schoolRow.name,
+            foundation_name: schoolRow.foundation_name || prev.foundation_name,
+          }));
+        }
+      } catch {
+        // Ignore
+      }
+    };
+    loadBranding();
+
+    const onBrandUpdate = () => {
+      try {
+        const savedBrand = localStorage.getItem("app_branding");
+        if (savedBrand) {
+          const parsedBrand = JSON.parse(savedBrand);
+          if (parsedBrand?.app_name) setAppBrand(parsedBrand);
+        }
+      } catch {
+        // Ignore
+      }
+    };
+    window.addEventListener("app-branding-updated", onBrandUpdate);
+    return () => window.removeEventListener("app-branding-updated", onBrandUpdate);
   }, []);
 
   const currentPath = mounted ? pathname : "";
@@ -66,22 +121,38 @@ export function DashboardSidebar() {
 
   return (
     <aside className="w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 overflow-y-auto select-none transition-colors">
-      {/* 1. Header Logo Edupiere */}
-      <div className="h-16 px-5 border-b border-slate-200 flex items-center gap-2.5 shrink-0">
-        <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-          <GraduationCap className="w-5 h-5" />
-        </div>
-        <span className="text-xl font-bold tracking-tight text-slate-900">Edupiere</span>
+      {/* 1. Header Logo Aplikasi */}
+      <div className="h-16 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5 shrink-0">
+        {appBrand.app_logo_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={appBrand.app_logo_url}
+            alt={appBrand.app_name}
+            className="w-8 h-8 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 p-0.5"
+          />
+        ) : (
+          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <GraduationCap className="w-5 h-5" />
+          </div>
+        )}
+        <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+          {appBrand.app_name}
+        </span>
       </div>
 
-      {/* 2. Active School Badge Box (Screenshot 2026-10-27 124141.png) */}
-      <div className="p-3 border-b border-slate-100 bg-slate-50/50">
-        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
-            <Building2 className="w-4 h-4" />
+      {/* 2. Active School Badge Box */}
+      <div className="p-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 overflow-hidden">
+            {schoolLogoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={schoolLogoUrl} alt={activeSchool.name} className="w-full h-full object-contain p-0.5" />
+            ) : (
+              <Building2 className="w-4 h-4" />
+            )}
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold text-slate-900 truncate">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
               {activeSchool.name}
             </h4>
             <p className="text-[10px] text-slate-400 truncate">
@@ -147,6 +218,15 @@ export function DashboardSidebar() {
                     }`}
                 >
                   Peran & Akses
+                </Link>
+                <Link
+                  href="/settings/users"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/settings/users"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                >
+                  Manajemen Pengguna
                 </Link>
                 <Link
                   href="/settings/menus"
@@ -252,6 +332,15 @@ export function DashboardSidebar() {
                   Kelas & Rombel
                 </Link>
                 <Link
+                  href="/classes/promotion"
+                  className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/classes/promotion"
+                      ? "bg-blue-50 text-blue-600 font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                >
+                  Kenaikan & Promosi
+                </Link>
+                <Link
                   href="/subjects"
                   className={`block py-1.5 px-2.5 rounded-md text-xs transition-colors ${currentPath === "/subjects"
                       ? "bg-blue-50 text-blue-600 font-semibold"
@@ -349,15 +438,15 @@ export function DashboardSidebar() {
           </Link>
 
           <Link
-            href="/teaching-assignments"
+            href="/lms"
             className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-              currentPath === "/teaching-assignments"
+              currentPath.startsWith("/lms")
                 ? "bg-blue-50 text-blue-600 font-semibold"
                 : "text-slate-700 hover:bg-slate-50"
             }`}
           >
             <BookOpen className="w-4 h-4 text-slate-500" />
-            <span>Pembelajaran</span>
+            <span>Pembelajaran (LMS)</span>
           </Link>
 
           <Link
@@ -380,6 +469,83 @@ export function DashboardSidebar() {
           >
             <BookMarked className="w-4 h-4 text-slate-500" />
             <span>Halaqoh & Tahfidz</span>
+          </Link>
+
+          <Link
+            href="/tahsin"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/tahsin"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <BookOpen className="w-4 h-4 text-slate-500" />
+            <span>Pembinaan Tahsin</span>
+          </Link>
+
+          <Link
+            href="/mengajar"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/mengajar"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <Calendar className="w-4 h-4 text-slate-500" />
+            <span>Jadwal Mengajar</span>
+          </Link>
+
+          <Link
+            href="/izin-anak"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/izin-anak"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <ClipboardCheck className="w-4 h-4 text-slate-500" />
+            <span>Izin Anak</span>
+          </Link>
+
+          <Link
+            href="/reports"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/reports"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <FileText className="w-4 h-4 text-slate-500" />
+            <span>Laporan Operasional</span>
+          </Link>
+
+          <Link
+            href="/teaching/jam-pelajaran"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/teaching/jam-pelajaran"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <Clock className="w-4 h-4 text-slate-500" />
+            <span>Jam Pelajaran</span>
+          </Link>
+
+          <Link
+            href="/teaching/jadwal"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/teaching/jadwal"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <Calendar className="w-4 h-4 text-slate-500" />
+            <span>Jadwal Pelajaran</span>
+          </Link>
+
+          <Link
+            href="/rapor"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${currentPath === "/rapor"
+                ? "bg-blue-50 text-blue-600 font-semibold"
+                : "text-slate-700 hover:bg-slate-50"
+              }`}
+          >
+            <FileText className="w-4 h-4 text-slate-500" />
+            <span>Rapor Digital</span>
           </Link>
         </div>
 
@@ -415,10 +581,31 @@ export function DashboardSidebar() {
 
           <Link
             href="/settings/school"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           >
             <FileText className="w-4 h-4 text-slate-500" />
             <span>Profil & Surat Sekolah</span>
+          </Link>
+        </div>
+
+        {/* ========================================================
+            GRUP 4: PENGATURAN APLIKASI (PLATFORM)
+            ======================================================== */}
+        <div className="space-y-1 pt-2">
+          <p className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            PENGATURAN APLIKASI (PLATFORM)
+          </p>
+
+          <Link
+            href="/settings/app"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+              currentPath === "/settings/app"
+                ? "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold"
+                : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+            }`}
+          >
+            <Settings className="w-4 h-4 text-slate-500" />
+            <span>White-Label & Tenant</span>
           </Link>
         </div>
       </div>

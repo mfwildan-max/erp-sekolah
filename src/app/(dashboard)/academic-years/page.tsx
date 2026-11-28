@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen tahun ajaran dan semester aktif",
 };
 
-export const instant = false;
 
 async function AcademicYearsContent() {
   await connection();

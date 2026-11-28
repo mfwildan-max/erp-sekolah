@@ -10,7 +10,6 @@ export const metadata = {
   description: "Pengaturan jam masuk, toleransi keterlambatan, dan jam pulang",
 };
 
-export const instant = false;
 
 async function AttendanceRulesContent() {
   await connection();

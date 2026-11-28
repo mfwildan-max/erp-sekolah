@@ -6,7 +6,6 @@ export const metadata = {
   description: "Ganti kata sandi dan keamanan akun pengguna",
 };
 
-export const instant = false;
 
 export default function SettingsAccountPage() {
   return (

@@ -4,6 +4,15 @@ export interface SchoolProfileData {
   slug: string;
   code: string;
   level: string;
+  foundation_name?: string | null;
+  npsn?: string | null;
+  city?: string | null;
+  website?: string | null;
+  principal_name?: string | null;
+  principal_nip?: string | null;
+  logo_url?: string | null;
+  stamp_url?: string | null;
+  is_active?: boolean;
   address?: string | null;
   phone?: string | null;
   email?: string | null;

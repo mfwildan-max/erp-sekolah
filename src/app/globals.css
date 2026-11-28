@@ -18,7 +18,7 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Global Dark Mode surface & text adjustments for consistent cards, tables, and inputs */
+/* Global Dark Mode surface, border, text & input contrast adjustments */
 .dark .bg-white {
   background-color: #0f172a;
 }
@@ -29,8 +29,9 @@ body {
 
 .dark .bg-slate-50,
 .dark .bg-slate-50\/70,
+.dark .bg-slate-50\/60,
 .dark .bg-slate-50\/50 {
-  background-color: #1e293b;
+  background-color: rgba(2, 6, 23, 0.55);
 }
 
 .dark .bg-slate-100 {
@@ -44,7 +45,8 @@ body {
   border-color: #1e293b;
 }
 
-.dark .divide-slate-100 > :not(:last-child) {
+.dark .divide-slate-100 > :not(:last-child),
+.dark .divide-slate-200 > :not(:last-child) {
   border-color: #1e293b;
 }
 
@@ -60,18 +62,92 @@ body {
   color: #cbd5e1;
 }
 
-.dark .text-slate-600 {
-  color: #94a3b8;
-}
-
+.dark .text-slate-600,
 .dark .text-slate-500 {
   color: #94a3b8;
 }
 
-.dark input,
+/* Selected / Highlighted blue states in Dark Mode */
+.dark .bg-blue-50,
+.dark .bg-blue-50\/60,
+.dark .bg-blue-50\/70 {
+  background-color: rgba(59, 130, 246, 0.12);
+}
+
+.dark .text-blue-700,
+.dark .text-blue-800,
+.dark .text-blue-900 {
+  color: #60a5fa;
+}
+
+.dark .border-blue-200,
+.dark .border-blue-300 {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+/* Badges & semantic colors in Dark Mode */
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15);
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: #34d399;
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+.dark .text-amber-700,
+.dark .text-amber-800 {
+  color: #fbbf24;
+}
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.15);
+}
+.dark .text-rose-700,
+.dark .text-rose-600 {
+  color: #fb7185;
+}
+.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+/* Inputs, selects, textareas */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
 .dark select,
 .dark textarea {
-  background-color: #020617;
+  background-color: rgba(2, 6, 23, 0.7);
   color: #f1f5f9;
   border-color: #334155;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  html,
+  body,
+  .dark,
+  .dark body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

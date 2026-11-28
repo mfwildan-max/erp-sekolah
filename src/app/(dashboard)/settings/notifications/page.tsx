@@ -3,22 +3,31 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { INITIAL_SCHOOLS } from "@/lib/rbac/permissions-data";
 import { getWaLogs } from "@/lib/notifications/wa";
+import { getSchoolNotificationSettings } from "@/lib/fase9/actions";
 import { NotificationsClient } from "@/components/settings/notifications-client";
 
 export const metadata = {
-  title: "Riwayat Notifikasi WhatsApp - Edupiere",
-  description: "Monitoring log pengiriman notifikasi WhatsApp otomatis",
+  title: "Pengaturan & Riwayat Notifikasi - Edupiere",
+  description: "Konfigurasi Email Brevo, WhatsApp Gateway, dan log pengiriman",
 };
 
-export const instant = false;
 
 async function NotificationsContent() {
   await connection();
   const cookieStore = await cookies();
   const schoolId = cookieStore.get("active_school_id")?.value || INITIAL_SCHOOLS[0].id;
-  const logs = await getWaLogs(schoolId);
+  const [logs, settings] = await Promise.all([
+    getWaLogs(schoolId),
+    getSchoolNotificationSettings(schoolId),
+  ]);
 
-  return <NotificationsClient schoolId={schoolId} initialLogs={logs} />;
+  return (
+    <NotificationsClient
+      schoolId={schoolId}
+      initialLogs={logs}
+      initialSettings={settings}
+    />
+  );
 }
 
 export default function SettingsNotificationsPage() {

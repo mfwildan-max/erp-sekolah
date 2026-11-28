@@ -10,7 +10,6 @@ export const metadata = {
   description: "Pengaturan aktivasi menu navigasi per unit sekolah",
 };
 
-export const instant = false;
 
 async function MenusContent() {
   await connection();

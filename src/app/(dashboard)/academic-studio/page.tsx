@@ -10,7 +10,6 @@ export const metadata = {
   description: "Manajemen perangkat ajar, modul ajar, RPP, LKPD, dan alur review Kepala Sekolah",
 };
 
-export const instant = false;
 
 async function AcademicStudioContent() {
   await connection();

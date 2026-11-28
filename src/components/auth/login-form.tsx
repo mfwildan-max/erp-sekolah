@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -87,23 +88,23 @@ export function LoginForm() {
 
         {/* 1. Pemilihan Unit Sekolah */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-700">
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
             Sekolah
           </label>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="w-full flex items-center justify-between px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors cursor-pointer text-left shadow-xs"
+                className="w-full flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-normal text-slate-800 dark:text-white hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors cursor-pointer text-left shadow-xs"
               >
                 <div className="flex items-center gap-2.5 truncate">
-                  <Building2 className="w-4 h-4 text-slate-500 shrink-0" />
+                  <Building2 className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                   <span className="truncate">{selectedSchool.name}</span>
                 </div>
                 <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[360px] p-1.5 shadow-lg border-slate-200" align="start">
+            <DropdownMenuContent className="w-[360px] p-1.5 shadow-lg border-slate-200 dark:border-slate-800 dark:bg-slate-900" align="start">
               {INITIAL_SCHOOLS.map((school) => (
                 <DropdownMenuItem
                   key={school.id}
@@ -111,14 +112,14 @@ export function LoginForm() {
                   className="flex items-center justify-between py-2.5 px-3 rounded-lg text-sm cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+                    <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     <div>
-                      <p className="font-medium text-slate-900">{school.name}</p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100">{school.name}</p>
                       <p className="text-xs text-slate-400">{school.code} · Tingkat {school.level}</p>
                     </div>
                   </div>
                   {selectedSchool.id === school.id && (
-                    <Check className="w-4 h-4 text-blue-600 shrink-0 ml-2" />
+                    <Check className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 ml-2" />
                   )}
                 </DropdownMenuItem>
               ))}
@@ -128,7 +129,7 @@ export function LoginForm() {
 
         {/* 2. Username Input */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-700">
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
             Username
           </label>
           <div className="relative flex items-center">
@@ -139,7 +140,7 @@ export function LoginForm() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="yayasan@cendekia-mulia.edupiere.id"
-              className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-xs"
+              className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-xs"
             />
           </div>
           <p className="text-[11px] text-slate-400 font-normal">
@@ -150,13 +151,13 @@ export function LoginForm() {
         {/* 3. Password Input */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               Kata Sandi
             </label>
             <a
               href="#lupa-kata-sandi"
               onClick={(e) => e.preventDefault()}
-              className="text-xs text-blue-600 hover:text-blue-700 hover:underline font-medium"
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium"
             >
               Lupa kata sandi?
             </a>
@@ -168,7 +169,7 @@ export function LoginForm() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-xs"
+              className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-xs"
             />
             <button
               type="button"
@@ -206,28 +207,24 @@ export function LoginForm() {
         </div>
 
         {/* 5. Kotak Aktivasi Akun Wali (Dashed Border) */}
-        <div className="mt-6 p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-center">
-          <p className="text-xs text-slate-500">
+        <div className="mt-6 p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 text-center">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Orang tua/wali dan belum punya akun?
           </p>
-          <a
-            href="#aktifkan-wali"
-            onClick={(e) => {
-              e.preventDefault();
-              alert("Fitur aktivasi akun wali akan memverifikasi nomor HP yang terdaftar pada sistem.");
-            }}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline mt-1"
+          <Link
+            href="/activate-parent"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline mt-1"
           >
             <span>Aktifkan akun wali</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
 
         {/* 6. Legal / Privacy Notice */}
         <p className="text-[11px] leading-relaxed text-slate-400 text-center pt-2">
           Dengan masuk, Anda menyetujui{" "}
-          <span className="text-slate-600 underline cursor-pointer">Syarat & Ketentuan</span> dan{" "}
-          <span className="text-slate-600 underline cursor-pointer">Kebijakan Privasi</span> Edupiere.
+          <span className="text-slate-600 dark:text-slate-300 underline cursor-pointer">Syarat & Ketentuan</span> dan{" "}
+          <span className="text-slate-600 dark:text-slate-300 underline cursor-pointer">Kebijakan Privasi</span>.
         </p>
       </form>
     </div>
