@@ -44,16 +44,16 @@ export function SchoolContextSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50 border border-slate-200/90 rounded-xl hover:bg-slate-100 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer text-left shadow-xs"
+          className="flex items-center gap-1.5 sm:gap-2.5 px-2 sm:px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer text-left shadow-xs"
         >
-          <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
-            <Building2 className="w-4 h-4" />
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
-          <div className="flex flex-col pr-1">
-            <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase leading-none">
+          <div className="flex flex-col pr-0.5 sm:pr-1">
+            <span className="hidden md:block text-[10px] font-bold tracking-wider text-slate-400 uppercase leading-none">
               KONTEKS
             </span>
-            <span className="text-xs font-semibold text-slate-800 max-w-[140px] truncate leading-tight mt-0.5">
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-[95px] sm:max-w-[140px] truncate leading-tight md:mt-0.5">
               {currentSchool.name}
             </span>
           </div>

@@ -91,7 +91,7 @@ export function ReportsClient({ data }: ReportsClientProps) {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-xs">
+            <div className="w-full overflow-x-auto"><table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase">
                   <th className="py-3 px-4">Tanggal</th>
@@ -116,7 +116,7 @@ export function ReportsClient({ data }: ReportsClientProps) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </TabsContent>
 
@@ -148,7 +148,7 @@ export function ReportsClient({ data }: ReportsClientProps) {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-xs">
+            <div className="w-full overflow-x-auto"><table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase">
                   <th className="py-3 px-4">No. Invoice</th>
@@ -182,7 +182,7 @@ export function ReportsClient({ data }: ReportsClientProps) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </TabsContent>
 
@@ -215,7 +215,7 @@ export function ReportsClient({ data }: ReportsClientProps) {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-xs">
+            <div className="w-full overflow-x-auto"><table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase">
                   <th className="py-3 px-4">Tanggal</th>
@@ -242,7 +242,7 @@ export function ReportsClient({ data }: ReportsClientProps) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </TabsContent>
       </Tabs>

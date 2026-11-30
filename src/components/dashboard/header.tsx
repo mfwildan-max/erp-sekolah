@@ -15,6 +15,7 @@ import {
   Settings,
   X,
   GraduationCap,
+  Menu,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { SchoolContextSwitcher } from "./school-context-switcher";
@@ -38,7 +39,11 @@ function getInitials(name: string): string {
   return clean.slice(0, 2).toUpperCase();
 }
 
-export function DashboardHeader() {
+interface DashboardHeaderProps {
+  onOpenMobileMenu?: () => void;
+}
+
+export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
   const router = useRouter();
   const [userName, setUserName] = useState("Pengguna");
   const [userEmail, setUserEmail] = useState("Memuat akun...");
@@ -122,24 +127,33 @@ export function DashboardHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-6 flex items-center justify-between transition-colors">
-        {/* 1. Global Search Bar */}
-        <div className="flex items-center gap-2 w-full max-w-md">
-          <div className="relative w-full flex items-center">
-            <Search className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
+      <header className="sticky top-0 z-30 h-16 w-full border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 transition-colors">
+        {/* 1. Hamburger (Mobile) + Global Search Bar */}
+        <div className="flex items-center gap-2 flex-1 min-w-0 max-w-md">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="lg:hidden w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+            aria-label="Buka Menu Navigasi"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          <div className="relative w-full flex items-center min-w-0">
+            <Search className="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
-              placeholder="Cari siswa, guru, kelas..."
-              className="w-full h-9 pl-10 pr-12 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 focus:bg-white transition-all shadow-2xs"
+              placeholder="Cari..."
+              className="w-full h-9 pl-9 pr-3 md:pr-12 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-2xs"
             />
-            <kbd className="absolute right-3 inline-flex items-center gap-0.5 rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+            <kbd className="hidden md:inline-flex absolute right-3 items-center gap-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
               ⌘ K
             </kbd>
           </div>
         </div>
 
         {/* 2. Right Actions: Context Switcher + Utility Icons + Profile */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Context Switcher Unit Sekolah */}
           <SchoolContextSwitcher />
 

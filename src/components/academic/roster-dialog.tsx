@@ -90,7 +90,7 @@ export function RosterDialog({ isOpen, onClose, classItem }: RosterDialogProps) 
             </div>
           ) : (
             <div className="overflow-hidden border border-slate-200 rounded-xl">
-              <table className="w-full text-xs text-left">
+              <div className="w-full overflow-x-auto"><table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold w-12 text-center">No</th>
@@ -127,7 +127,7 @@ export function RosterDialog({ isOpen, onClose, classItem }: RosterDialogProps) 
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           )}
         </div>

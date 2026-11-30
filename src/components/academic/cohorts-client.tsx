@@ -84,7 +84,7 @@ export function CohortsClient({ schoolId, initialCohorts }: CohortsClientProps) 
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-        <table className="w-full text-left border-collapse">
+        <div className="w-full overflow-x-auto"><table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <th className="py-3.5 px-5">Nama Angkatan</th>
@@ -134,7 +134,7 @@ export function CohortsClient({ schoolId, initialCohorts }: CohortsClientProps) 
               ))
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {modalOpen && (

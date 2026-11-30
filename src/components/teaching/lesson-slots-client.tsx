@@ -147,7 +147,7 @@ export function LessonSlotsClient({ schoolId, initialSlots }: LessonSlotsClientP
 
       {/* Slots Table */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
-        <table className="w-full text-left border-collapse">
+        <div className="w-full overflow-x-auto"><table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="py-3.5 px-5 w-20">Urutan</th>
@@ -235,7 +235,7 @@ export function LessonSlotsClient({ schoolId, initialSlots }: LessonSlotsClientP
               })
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {/* Modal Tambah/Edit Slot */}

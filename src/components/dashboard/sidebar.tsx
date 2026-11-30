@@ -25,11 +25,20 @@ import {
   Menu,
   CalendarCheck,
   Clock,
+  X,
 } from "lucide-react";
 import { INITIAL_SCHOOLS, School } from "@/lib/rbac/permissions-data";
 import { createClient } from "@/lib/supabase/client";
 
-export function DashboardSidebar() {
+interface DashboardSidebarProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export function DashboardSidebar({
+  mobileOpen = false,
+  onCloseMobile,
+}: DashboardSidebarProps) {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [activeSchool, setActiveSchool] = useState<School>(INITIAL_SCHOOLS[0]);
@@ -120,25 +129,56 @@ export function DashboardSidebar() {
   };
 
   return (
-    <aside className="w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 overflow-y-auto select-none transition-colors">
-      {/* 1. Header Logo Aplikasi */}
-      <div className="h-16 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5 shrink-0">
-        {appBrand.app_logo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={appBrand.app_logo_url}
-            alt={appBrand.app_name}
-            className="w-8 h-8 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 p-0.5"
-          />
-        ) : (
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <GraduationCap className="w-5 h-5" />
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        onClick={(e) => {
+          if (mobileOpen && (e.target as HTMLElement).closest("a")) {
+            onCloseMobile?.();
+          }
+        }}
+        className={`${
+          mobileOpen
+            ? "fixed inset-y-0 left-0 z-50 w-72 flex shadow-2xl"
+            : "hidden lg:flex w-64"
+        } shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col h-screen lg:sticky top-0 overflow-y-auto select-none transition-colors`}
+      >
+        {/* 1. Header Logo Aplikasi */}
+        <div className="h-16 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {appBrand.app_logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={appBrand.app_logo_url}
+                alt={appBrand.app_name}
+                className="w-8 h-8 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 p-0.5 shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+            )}
+            <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+              {appBrand.app_name}
+            </span>
           </div>
-        )}
-        <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
-          {appBrand.app_name}
-        </span>
-      </div>
+          {mobileOpen && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              aria-label="Tutup Menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
 
       {/* 2. Active School Badge Box */}
       <div className="p-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
@@ -610,5 +650,6 @@ export function DashboardSidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

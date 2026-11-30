@@ -93,7 +93,7 @@ export function GradeLevelsClient({ schoolId, initialLevels }: GradeLevelsClient
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-        <table className="w-full text-left border-collapse">
+        <div className="w-full overflow-x-auto"><table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <th className="py-3.5 px-5 w-24">Tingkat</th>
@@ -156,7 +156,7 @@ export function GradeLevelsClient({ schoolId, initialLevels }: GradeLevelsClient
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {modalOpen && (
